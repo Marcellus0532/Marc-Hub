@@ -1,5 +1,5 @@
 --[[
-	Snowy Hub Interface Suite
+	Zero Hub Interface Suite
 	Custom GUI Library
 ]]
 
@@ -16,7 +16,7 @@ local useStudio = game:GetService("RunService"):IsStudio()
 -- Settings
 local settingsTable = {
 	General = {
-		snowyOpen = {Type = 'bind', Value = 'K', Name = 'Snowy Hub Keybind'},
+		zeroOpen = {Type = 'bind', Value = 'K', Name = 'Zero Hub Keybind'},
 	}
 }
 
@@ -38,7 +38,7 @@ end
 
 -- Create ScreenGui
 local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "SnowyHub"
+screenGui.Name = "ZeroHub"
 screenGui.Parent = player:WaitForChild("PlayerGui")
 
 -- Main Frame
@@ -105,7 +105,7 @@ local titleText = Instance.new("TextLabel")
 titleText.Size = UDim2.new(0, 200, 0, 40)
 titleText.Position = UDim2.new(0, 20, 0, 10)
 titleText.BackgroundTransparency = 1
-titleText.Text = "Zero Hub"
+titleText.Text = "⚡ Zero Hub"
 titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
 titleText.TextSize = 28
 titleText.TextXAlignment = Enum.TextXAlignment.Left
@@ -186,7 +186,7 @@ contentFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 150, 255)
 contentFrame.Parent = mainFrame
 
 -- Theme System
-local SnowyHub = {
+local ZeroHub = {
 	Flags = {},
 	Theme = {
 		Default = {
@@ -234,11 +234,11 @@ local SnowyHub = {
 	}
 }
 
-local selectedTheme = SnowyHub.Theme.Default
+local selectedTheme = ZeroHub.Theme.Default
 
 local function ChangeTheme(theme)
 	if typeof(theme) == 'string' then
-		selectedTheme = SnowyHub.Theme[theme]
+		selectedTheme = ZeroHub.Theme[theme]
 	elseif typeof(theme) == 'table' then
 		selectedTheme = theme
 	end
@@ -268,7 +268,7 @@ local function resetY()
 end
 
 -- Section
-function SnowyHub:Section(text)
+function ZeroHub:Section(text)
 	local section = Instance.new("TextLabel")
 	section.Size = UDim2.new(1, -20, 0, 30)
 	section.Position = UDim2.new(0, 10, 0, currentY)
@@ -285,7 +285,7 @@ function SnowyHub:Section(text)
 end
 
 -- Button
-function SnowyHub:Button(text, callback)
+function ZeroHub:Button(text, callback)
 	local btn = Instance.new("TextButton")
 	btn.Size = UDim2.new(1, -20, 0, 40)
 	btn.Position = UDim2.new(0, 10, 0, currentY)
@@ -321,7 +321,7 @@ function SnowyHub:Button(text, callback)
 end
 
 -- Toggle
-function SnowyHub:Toggle(text, default, callback)
+function ZeroHub:Toggle(text, default, callback)
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.new(1, -20, 0, 40)
 	frame.Position = UDim2.new(0, 10, 0, currentY)
@@ -378,7 +378,7 @@ function SnowyHub:Toggle(text, default, callback)
 end
 
 -- Slider
-function SnowyHub:Slider(text, min, max, default, callback)
+function ZeroHub:Slider(text, min, max, default, callback)
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.new(1, -20, 0, 50)
 	frame.Position = UDim2.new(0, 10, 0, currentY)
@@ -475,7 +475,7 @@ function SnowyHub:Slider(text, min, max, default, callback)
 end
 
 -- Dropdown
-function SnowyHub:Dropdown(text, options, default, callback)
+function ZeroHub:Dropdown(text, options, default, callback)
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.new(1, -20, 0, 40)
 	frame.Position = UDim2.new(0, 10, 0, currentY)
@@ -567,7 +567,7 @@ function SnowyHub:Dropdown(text, options, default, callback)
 end
 
 -- Text Input
-function SnowyHub:TextInput(text, placeholder, callback)
+function ZeroHub:TextInput(text, placeholder, callback)
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.new(1, -20, 0, 40)
 	frame.Position = UDim2.new(0, 10, 0, currentY)
@@ -620,7 +620,7 @@ end
 -- TAB SYSTEM
 -- ============================================
 
-function SnowyHub:Tab(name)
+function ZeroHub:Tab(name)
 	local tabData = {
 		Name = name,
 		ContentFrame = nil,
@@ -687,12 +687,12 @@ function SnowyHub:Tab(name)
 	
 	-- Return functions for adding elements to this tab
 	return {
-		Section = function(_, text) return SnowyHub:Section(text) end,
-		Button = function(_, text, callback) return SnowyHub:Button(text, callback) end,
-		Toggle = function(_, text, default, callback) return SnowyHub:Toggle(text, default, callback) end,
-		Slider = function(_, text, min, max, default, callback) return SnowyHub:Slider(text, min, max, default, callback) end,
-		Dropdown = function(_, text, options, default, callback) return SnowyHub:Dropdown(text, options, default, callback) end,
-		TextInput = function(_, text, placeholder, callback) return SnowyHub:TextInput(text, placeholder, callback) end,
+		Section = function(_, text) return ZeroHub:Section(text) end,
+		Button = function(_, text, callback) return ZeroHub:Button(text, callback) end,
+		Toggle = function(_, text, default, callback) return ZeroHub:Toggle(text, default, callback) end,
+		Slider = function(_, text, min, max, default, callback) return ZeroHub:Slider(text, min, max, default, callback) end,
+		Dropdown = function(_, text, options, default, callback) return ZeroHub:Dropdown(text, options, default, callback) end,
+		TextInput = function(_, text, placeholder, callback) return ZeroHub:TextInput(text, placeholder, callback) end,
 	}
 end
 
@@ -747,10 +747,10 @@ mainFrame.BackgroundTransparency = 1
 mainFrame:TweenSize(UDim2.new(0, 600, 0, 450), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.5, true)
 TweenService:Create(mainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {BackgroundTransparency = 0.05}):Play()
 
-print("❄️ Snowy Hub GUI Loaded Successfully!")
+print("⚡ Zero Hub GUI Loaded Successfully!")
 print("Press K to toggle the GUI")
 
 -- ============================================
 -- RETURN THE LIBRARY
 -- ============================================
-return SnowyHub
+return ZeroHub
