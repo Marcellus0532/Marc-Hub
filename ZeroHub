@@ -1,0 +1,756 @@
+--[[
+	Snowy Hub Interface Suite
+	Custom GUI Library
+]]
+
+-- Services
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local player = Players.LocalPlayer
+
+-- Environment Check
+local useStudio = game:GetService("RunService"):IsStudio()
+
+-- Settings
+local settingsTable = {
+	General = {
+		snowyOpen = {Type = 'bind', Value = 'K', Name = 'Snowy Hub Keybind'},
+	}
+}
+
+local settingsCreated = false
+local settingsInitialized = false
+local overriddenSettings = {}
+
+local function getSetting(category, name)
+	if overriddenSettings[category .. "." .. name] ~= nil then
+		return overriddenSettings[category .. "." .. name]
+	elseif settingsTable[category][name] ~= nil then
+		return settingsTable[category][name].Value
+	end
+end
+
+local function overrideSetting(category, name, value)
+	overriddenSettings[category .. "." .. name] = value
+end
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SnowyHub"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 600, 0, 450)
+mainFrame.Position = UDim2.new(0.5, -300, 0.5, -225)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+mainFrame.BackgroundTransparency = 0.05
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+mainFrame.Parent = screenGui
+
+-- Gradient Background
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 40)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(10, 10, 30)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 5, 25))
+})
+gradient.Parent = mainFrame
+
+-- Main Corners
+local mainCorners = Instance.new("UICorner")
+mainCorners.CornerRadius = UDim.new(0, 16)
+mainCorners.Parent = mainFrame
+
+-- Glow Border
+local glowBorder = Instance.new("Frame")
+glowBorder.Size = UDim2.new(1, 4, 1, 4)
+glowBorder.Position = UDim2.new(0, -2, 0, -2)
+glowBorder.BackgroundTransparency = 1
+glowBorder.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+glowBorder.BorderSizePixel = 2
+glowBorder.BorderColor3 = Color3.fromRGB(0, 150, 255)
+glowBorder.Parent = mainFrame
+
+local glowCorners = Instance.new("UICorner")
+glowCorners.CornerRadius = UDim.new(0, 18)
+glowCorners.Parent = glowBorder
+
+-- Header Section
+local headerFrame = Instance.new("Frame")
+headerFrame.Size = UDim2.new(1, 0, 0, 80)
+headerFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 45)
+headerFrame.BackgroundTransparency = 0.3
+headerFrame.BorderSizePixel = 0
+headerFrame.Parent = mainFrame
+
+local headerCorners = Instance.new("UICorner")
+headerCorners.CornerRadius = UDim.new(0, 16)
+headerCorners.Parent = headerFrame
+
+-- Header Gradient
+local headerGradient = Instance.new("UIGradient")
+headerGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 30, 60)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 15, 35))
+})
+headerGradient.Parent = headerFrame
+
+-- Title
+local titleText = Instance.new("TextLabel")
+titleText.Size = UDim2.new(0, 200, 0, 40)
+titleText.Position = UDim2.new(0, 20, 0, 10)
+titleText.BackgroundTransparency = 1
+titleText.Text = "Zero Hub"
+titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleText.TextSize = 28
+titleText.TextXAlignment = Enum.TextXAlignment.Left
+titleText.Font = Enum.Font.GothamBold
+titleText.Parent = headerFrame
+
+-- Version
+local versionText = Instance.new("TextLabel")
+versionText.Size = UDim2.new(0, 100, 0, 20)
+versionText.Position = UDim2.new(0, 25, 0, 50)
+versionText.BackgroundTransparency = 1
+versionText.Text = "v1.0"
+versionText.TextColor3 = Color3.fromRGB(0, 180, 255)
+versionText.TextSize = 14
+versionText.TextXAlignment = Enum.TextXAlignment.Left
+versionText.Font = Enum.Font.GothamBold
+versionText.Parent = headerFrame
+
+-- Keybind Hint
+local keybindHint = Instance.new("TextLabel")
+keybindHint.Size = UDim2.new(0, 80, 0, 20)
+keybindHint.Position = UDim2.new(1, -45, 0, 50)
+keybindHint.BackgroundTransparency = 1
+keybindHint.Text = "[K] Toggle"
+keybindHint.TextColor3 = Color3.fromRGB(150, 150, 180)
+keybindHint.TextSize = 11
+keybindHint.Font = Enum.Font.Gotham
+keybindHint.TextXAlignment = Enum.TextXAlignment.Right
+keybindHint.Parent = headerFrame
+
+-- Close Button (Red X)
+local closeBtn = Instance.new("TextButton")
+closeBtn.Name = "CloseBtn"
+closeBtn.Size = UDim2.new(0, 35, 0, 35)
+closeBtn.Position = UDim2.new(1, -45, 0, 10)
+closeBtn.BackgroundTransparency = 1
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+closeBtn.TextSize = 24
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Parent = headerFrame
+
+-- Close Button Hover Effect
+closeBtn.MouseEnter:Connect(function()
+	TweenService:Create(closeBtn, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(200, 0, 0)}):Play()
+	TweenService:Create(closeBtn, TweenInfo.new(0.2), {TextSize = 28}):Play()
+end)
+
+closeBtn.MouseLeave:Connect(function()
+	TweenService:Create(closeBtn, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(255, 0, 0)}):Play()
+	TweenService:Create(closeBtn, TweenInfo.new(0.2), {TextSize = 24}):Play()
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	mainFrame:TweenSize(UDim2.new(0, 0, 0, 0), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.3, true)
+	task.wait(0.3)
+	screenGui.Enabled = false
+end)
+
+-- Navigation Sidebar
+local navFrame = Instance.new("Frame")
+navFrame.Size = UDim2.new(0, 150, 1, -80)
+navFrame.Position = UDim2.new(0, 0, 0, 80)
+navFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+navFrame.BackgroundTransparency = 0.3
+navFrame.BorderSizePixel = 0
+navFrame.Parent = mainFrame
+
+-- Content Frame
+local contentFrame = Instance.new("ScrollingFrame")
+contentFrame.Name = "ContentFrame"
+contentFrame.Size = UDim2.new(1, -170, 1, -100)
+contentFrame.Position = UDim2.new(0, 160, 0, 90)
+contentFrame.BackgroundTransparency = 1
+contentFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+contentFrame.ScrollBarThickness = 4
+contentFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 150, 255)
+contentFrame.Parent = mainFrame
+
+-- Theme System
+local SnowyHub = {
+	Flags = {},
+	Theme = {
+		Default = {
+			TextColor = Color3.fromRGB(240, 240, 240),
+			Background = Color3.fromRGB(15, 15, 25),
+			Topbar = Color3.fromRGB(25, 25, 45),
+			ElementBackground = Color3.fromRGB(30, 30, 50),
+			ElementBackgroundHover = Color3.fromRGB(40, 40, 60),
+			ElementStroke = Color3.fromRGB(50, 50, 70),
+			SliderBackground = Color3.fromRGB(0, 150, 255),
+			SliderProgress = Color3.fromRGB(0, 150, 255),
+			ToggleEnabled = Color3.fromRGB(0, 150, 255),
+			ToggleDisabled = Color3.fromRGB(60, 60, 80),
+			InputBackground = Color3.fromRGB(30, 30, 50),
+			InputStroke = Color3.fromRGB(50, 50, 70),
+		},
+		Ocean = {
+			TextColor = Color3.fromRGB(230, 240, 240),
+			Background = Color3.fromRGB(20, 30, 30),
+			Topbar = Color3.fromRGB(25, 40, 40),
+			ElementBackground = Color3.fromRGB(30, 50, 50),
+			ElementBackgroundHover = Color3.fromRGB(40, 60, 60),
+			ElementStroke = Color3.fromRGB(45, 70, 70),
+			SliderBackground = Color3.fromRGB(0, 140, 140),
+			SliderProgress = Color3.fromRGB(0, 140, 140),
+			ToggleEnabled = Color3.fromRGB(0, 130, 130),
+			ToggleDisabled = Color3.fromRGB(70, 90, 90),
+			InputBackground = Color3.fromRGB(30, 50, 50),
+			InputStroke = Color3.fromRGB(50, 70, 70),
+		},
+		Amethyst = {
+			TextColor = Color3.fromRGB(240, 240, 240),
+			Background = Color3.fromRGB(30, 20, 40),
+			Topbar = Color3.fromRGB(40, 25, 50),
+			ElementBackground = Color3.fromRGB(45, 30, 60),
+			ElementBackgroundHover = Color3.fromRGB(50, 35, 70),
+			ElementStroke = Color3.fromRGB(70, 50, 85),
+			SliderBackground = Color3.fromRGB(120, 60, 150),
+			SliderProgress = Color3.fromRGB(130, 80, 180),
+			ToggleEnabled = Color3.fromRGB(120, 60, 150),
+			ToggleDisabled = Color3.fromRGB(94, 47, 117),
+			InputBackground = Color3.fromRGB(45, 30, 60),
+			InputStroke = Color3.fromRGB(80, 50, 110),
+		}
+	}
+}
+
+local selectedTheme = SnowyHub.Theme.Default
+
+local function ChangeTheme(theme)
+	if typeof(theme) == 'string' then
+		selectedTheme = SnowyHub.Theme[theme]
+	elseif typeof(theme) == 'table' then
+		selectedTheme = theme
+	end
+	
+	-- Apply theme
+	mainFrame.BackgroundColor3 = selectedTheme.Background
+	headerFrame.BackgroundColor3 = selectedTheme.Topbar
+	headerFrame.BackgroundTransparency = 0.3
+	
+	for _, element in ipairs(contentFrame:GetChildren()) do
+		if element:IsA("Frame") and element.Name ~= "SectionTitle" then
+			element.BackgroundColor3 = selectedTheme.ElementBackground
+		end
+	end
+end
+
+-- ============================================
+-- ELEMENT CREATION FUNCTIONS
+-- ============================================
+
+local currentY = 10
+local tabs = {}
+local currentTab = nil
+
+local function resetY()
+	currentY = 10
+end
+
+-- Section
+function SnowyHub:Section(text)
+	local section = Instance.new("TextLabel")
+	section.Size = UDim2.new(1, -20, 0, 30)
+	section.Position = UDim2.new(0, 10, 0, currentY)
+	section.BackgroundTransparency = 1
+	section.Text = text
+	section.TextColor3 = Color3.fromRGB(0, 200, 255)
+	section.TextSize = 16
+	section.TextXAlignment = Enum.TextXAlignment.Left
+	section.Font = Enum.Font.GothamBold
+	section.Parent = currentTab.ContentFrame or contentFrame
+	
+	currentY = currentY + 35
+	return section
+end
+
+-- Button
+function SnowyHub:Button(text, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -20, 0, 40)
+	btn.Position = UDim2.new(0, 10, 0, currentY)
+	btn.BackgroundColor3 = selectedTheme.ElementBackground
+	btn.BackgroundTransparency = 0.3
+	btn.Text = text
+	btn.TextColor3 = selectedTheme.TextColor
+	btn.TextSize = 14
+	btn.Font = Enum.Font.GothamMedium
+	btn.Parent = currentTab.ContentFrame or contentFrame
+	
+	local corners = Instance.new("UICorner")
+	corners.CornerRadius = UDim.new(0, 6)
+	corners.Parent = btn
+	
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundTransparency = 0.1}):Play()
+	end)
+	
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundTransparency = 0.3}):Play()
+	end)
+	
+	btn.MouseButton1Click:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(0, 100, 200)}):Play()
+		task.wait(0.1)
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = selectedTheme.ElementBackground}):Play()
+		if callback then callback() end
+	end)
+	
+	currentY = currentY + 45
+	return btn
+end
+
+-- Toggle
+function SnowyHub:Toggle(text, default, callback)
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -20, 0, 40)
+	frame.Position = UDim2.new(0, 10, 0, currentY)
+	frame.BackgroundColor3 = selectedTheme.ElementBackground
+	frame.BackgroundTransparency = 0.5
+	frame.BorderSizePixel = 0
+	frame.Parent = currentTab.ContentFrame or contentFrame
+	
+	local corners = Instance.new("UICorner")
+	corners.CornerRadius = UDim.new(0, 6)
+	corners.Parent = frame
+	
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(0, 200, 1, 0)
+	label.Position = UDim2.new(0, 15, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = selectedTheme.TextColor
+	label.TextSize = 14
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Font = Enum.Font.Gotham
+	label.Parent = frame
+	
+	local toggleBtn = Instance.new("TextButton")
+	toggleBtn.Size = UDim2.new(0, 50, 0, 26)
+	toggleBtn.Position = UDim2.new(1, -60, 0.5, -13)
+	toggleBtn.BackgroundColor3 = default and selectedTheme.ToggleEnabled or selectedTheme.ToggleDisabled
+	toggleBtn.Text = default and "ON" or "OFF"
+	toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	toggleBtn.TextSize = 12
+	toggleBtn.Font = Enum.Font.GothamBold
+	toggleBtn.Parent = frame
+	
+	local btnCorners = Instance.new("UICorner")
+	btnCorners.CornerRadius = UDim.new(0, 4)
+	btnCorners.Parent = toggleBtn
+	
+	local isOn = default or false
+	
+	toggleBtn.MouseButton1Click:Connect(function()
+		isOn = not isOn
+		if isOn then
+			toggleBtn.BackgroundColor3 = selectedTheme.ToggleEnabled
+			toggleBtn.Text = "ON"
+		else
+			toggleBtn.BackgroundColor3 = selectedTheme.ToggleDisabled
+			toggleBtn.Text = "OFF"
+		end
+		if callback then callback(isOn) end
+	end)
+	
+	currentY = currentY + 45
+	return toggleBtn, isOn
+end
+
+-- Slider
+function SnowyHub:Slider(text, min, max, default, callback)
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -20, 0, 50)
+	frame.Position = UDim2.new(0, 10, 0, currentY)
+	frame.BackgroundColor3 = selectedTheme.ElementBackground
+	frame.BackgroundTransparency = 0.5
+	frame.BorderSizePixel = 0
+	frame.Parent = currentTab.ContentFrame or contentFrame
+	
+	local corners = Instance.new("UICorner")
+	corners.CornerRadius = UDim.new(0, 6)
+	corners.Parent = frame
+	
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(0, 150, 0, 20)
+	label.Position = UDim2.new(0, 15, 0, 5)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = selectedTheme.TextColor
+	label.TextSize = 14
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Font = Enum.Font.Gotham
+	label.Parent = frame
+	
+	local valueLabel = Instance.new("TextLabel")
+	valueLabel.Size = UDim2.new(0, 50, 0, 20)
+	valueLabel.Position = UDim2.new(1, -65, 0, 5)
+	valueLabel.BackgroundTransparency = 1
+	valueLabel.Text = tostring(default)
+	valueLabel.TextColor3 = Color3.fromRGB(0, 180, 255)
+	valueLabel.TextSize = 14
+	valueLabel.TextXAlignment = Enum.TextXAlignment.Right
+	valueLabel.Font = Enum.Font.GothamBold
+	valueLabel.Parent = frame
+	
+	local sliderBar = Instance.new("Frame")
+	sliderBar.Size = UDim2.new(0, 200, 0, 4)
+	sliderBar.Position = UDim2.new(0, 15, 0, 35)
+	sliderBar.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+	sliderBar.BorderSizePixel = 0
+	sliderBar.Parent = frame
+	
+	local percentage = (default - min) / (max - min)
+	local sliderFill = Instance.new("Frame")
+	sliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+	sliderFill.BackgroundColor3 = selectedTheme.SliderProgress
+	sliderFill.BorderSizePixel = 0
+	sliderFill.Parent = sliderBar
+	
+	local sliderBtn = Instance.new("TextButton")
+	sliderBtn.Size = UDim2.new(0, 16, 0, 16)
+	sliderBtn.Position = UDim2.new(percentage, -8, 0.5, -8)
+	sliderBtn.BackgroundColor3 = selectedTheme.SliderBackground
+	sliderBtn.Text = ""
+	sliderBtn.BorderSizePixel = 0
+	sliderBtn.Parent = sliderBar
+	
+	local sliderCorners = Instance.new("UICorner")
+	sliderCorners.CornerRadius = UDim.new(1, 0)
+	sliderCorners.Parent = sliderBtn
+	
+	local dragging = false
+	local currentValue = default
+	
+	sliderBtn.MouseButton1Down:Connect(function()
+		dragging = true
+	end)
+	
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging = false
+		end
+	end)
+	
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+			local mousePos = input.Position.X
+			local barPos = sliderBar.AbsolutePosition.X
+			local barSize = sliderBar.AbsoluteSize.X
+			
+			local percent = math.clamp((mousePos - barPos) / barSize, 0, 1)
+			currentValue = min + (max - min) * percent
+			currentValue = math.round(currentValue)
+			
+			sliderFill.Size = UDim2.new(percent, 0, 1, 0)
+			sliderBtn.Position = UDim2.new(percent, -8, 0.5, -8)
+			valueLabel.Text = tostring(currentValue)
+			
+			if callback then callback(currentValue) end
+		end
+	end)
+	
+	currentY = currentY + 55
+	return currentValue
+end
+
+-- Dropdown
+function SnowyHub:Dropdown(text, options, default, callback)
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -20, 0, 40)
+	frame.Position = UDim2.new(0, 10, 0, currentY)
+	frame.BackgroundColor3 = selectedTheme.ElementBackground
+	frame.BackgroundTransparency = 0.5
+	frame.BorderSizePixel = 0
+	frame.Parent = currentTab.ContentFrame or contentFrame
+	
+	local corners = Instance.new("UICorner")
+	corners.CornerRadius = UDim.new(0, 6)
+	corners.Parent = frame
+	
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(0, 100, 1, 0)
+	label.Position = UDim2.new(0, 15, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = selectedTheme.TextColor
+	label.TextSize = 14
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Font = Enum.Font.Gotham
+	label.Parent = frame
+	
+	local dropdownBtn = Instance.new("TextButton")
+	dropdownBtn.Size = UDim2.new(0, 150, 0, 30)
+	dropdownBtn.Position = UDim2.new(1, -165, 0.5, -15)
+	dropdownBtn.BackgroundColor3 = selectedTheme.InputBackground
+	dropdownBtn.Text = default or options[1] or "Select"
+	dropdownBtn.TextColor3 = selectedTheme.TextColor
+	dropdownBtn.TextSize = 13
+	dropdownBtn.Font = Enum.Font.Gotham
+	dropdownBtn.Parent = frame
+	
+	local dropCorners = Instance.new("UICorner")
+	dropCorners.CornerRadius = UDim.new(0, 4)
+	dropCorners.Parent = dropdownBtn
+	
+	local selected = default or options[1] or ""
+	local isOpen = false
+	local optionButtons = {}
+	
+	dropdownBtn.MouseButton1Click:Connect(function()
+		isOpen = not isOpen
+		
+		if isOpen then
+			local yOffset = 0
+			for _, option in ipairs(options) do
+				local optBtn = Instance.new("TextButton")
+				optBtn.Size = UDim2.new(1, 0, 0, 25)
+				optBtn.Position = UDim2.new(0, 0, 0, yOffset)
+				optBtn.BackgroundColor3 = selectedTheme.ElementBackground
+				optBtn.Text = option
+				optBtn.TextColor3 = selectedTheme.TextColor
+				optBtn.TextSize = 12
+				optBtn.Font = Enum.Font.Gotham
+				optBtn.Parent = dropdownBtn
+				
+				local optCorners = Instance.new("UICorner")
+				optCorners.CornerRadius = UDim.new(0, 4)
+				optCorners.Parent = optBtn
+				
+				optBtn.MouseButton1Click:Connect(function()
+					selected = option
+					dropdownBtn.Text = option
+					isOpen = false
+					for _, btn in pairs(optionButtons) do
+						btn:Destroy()
+					end
+					optionButtons = {}
+					dropdownBtn.Size = UDim2.new(0, 150, 0, 30)
+					if callback then callback(option) end
+				end)
+				
+				table.insert(optionButtons, optBtn)
+				yOffset = yOffset + 25
+			end
+			dropdownBtn.Size = UDim2.new(0, 150, 0, 30 + #options * 25)
+		else
+			for _, btn in pairs(optionButtons) do
+				btn:Destroy()
+			end
+			optionButtons = {}
+			dropdownBtn.Size = UDim2.new(0, 150, 0, 30)
+		end
+	end)
+	
+	currentY = currentY + 45
+	return selected
+end
+
+-- Text Input
+function SnowyHub:TextInput(text, placeholder, callback)
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -20, 0, 40)
+	frame.Position = UDim2.new(0, 10, 0, currentY)
+	frame.BackgroundColor3 = selectedTheme.ElementBackground
+	frame.BackgroundTransparency = 0.5
+	frame.BorderSizePixel = 0
+	frame.Parent = currentTab.ContentFrame or contentFrame
+	
+	local corners = Instance.new("UICorner")
+	corners.CornerRadius = UDim.new(0, 6)
+	corners.Parent = frame
+	
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(0, 100, 1, 0)
+	label.Position = UDim2.new(0, 15, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = selectedTheme.TextColor
+	label.TextSize = 14
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Font = Enum.Font.Gotham
+	label.Parent = frame
+	
+	local textBox = Instance.new("TextBox")
+	textBox.Size = UDim2.new(0, 200, 0, 30)
+	textBox.Position = UDim2.new(0, 120, 0.5, -15)
+	textBox.BackgroundColor3 = selectedTheme.InputBackground
+	textBox.Text = ""
+	textBox.PlaceholderText = placeholder or "Enter text..."
+	textBox.TextColor3 = selectedTheme.TextColor
+	textBox.TextSize = 13
+	textBox.Font = Enum.Font.Gotham
+	textBox.Parent = frame
+	
+	local boxCorners = Instance.new("UICorner")
+	boxCorners.CornerRadius = UDim.new(0, 4)
+	boxCorners.Parent = textBox
+	
+	textBox.FocusLost:Connect(function(enterPressed)
+		if enterPressed and callback then
+			callback(textBox.Text)
+		end
+	end)
+	
+	currentY = currentY + 45
+	return textBox
+end
+
+-- ============================================
+-- TAB SYSTEM
+-- ============================================
+
+function SnowyHub:Tab(name)
+	local tabData = {
+		Name = name,
+		ContentFrame = nil,
+		Button = nil
+	}
+	
+	-- Create tab button
+	local btn = Instance.new("TextButton")
+	btn.Name = name .. "Btn"
+	btn.Size = UDim2.new(1, -20, 0, 40)
+	btn.Position = UDim2.new(0, 10, 0, (#tabs + 1) * 45 + 10)
+	btn.BackgroundColor3 = selectedTheme.ElementBackground
+	btn.BackgroundTransparency = 0.8
+	btn.Text = name
+	btn.TextColor3 = selectedTheme.TextColor
+	btn.TextSize = 14
+	btn.Font = Enum.Font.GothamMedium
+	btn.Parent = navFrame
+	
+	local btnCorners = Instance.new("UICorner")
+	btnCorners.CornerRadius = UDim.new(0, 8)
+	btnCorners.Parent = btn
+	
+	-- Create tab content frame
+	local tabContent = Instance.new("Frame")
+	tabContent.Name = name .. "Tab"
+	tabContent.Size = UDim2.new(1, 0, 1, 0)
+	tabContent.BackgroundTransparency = 1
+	tabContent.Visible = false
+	tabContent.Parent = contentFrame
+	
+	tabData.ContentFrame = tabContent
+	tabData.Button = btn
+	
+	-- Tab switching
+	btn.MouseButton1Click:Connect(function()
+		for _, t in pairs(tabs) do
+			if t.ContentFrame then
+				t.ContentFrame.Visible = false
+			end
+			if t.Button then
+				t.Button.BackgroundColor3 = selectedTheme.ElementBackground
+				t.Button.BackgroundTransparency = 0.8
+			end
+		end
+		
+		tabContent.Visible = true
+		btn.BackgroundColor3 = Color3.fromRGB(0, 80, 160)
+		btn.BackgroundTransparency = 0.3
+		currentTab = tabData
+		resetY()
+	end)
+	
+	-- If first tab, make it active
+	if #tabs == 0 then
+		btn.BackgroundColor3 = Color3.fromRGB(0, 80, 160)
+		btn.BackgroundTransparency = 0.3
+		tabContent.Visible = true
+		currentTab = tabData
+		resetY()
+	end
+	
+	table.insert(tabs, tabData)
+	
+	-- Return functions for adding elements to this tab
+	return {
+		Section = function(_, text) return SnowyHub:Section(text) end,
+		Button = function(_, text, callback) return SnowyHub:Button(text, callback) end,
+		Toggle = function(_, text, default, callback) return SnowyHub:Toggle(text, default, callback) end,
+		Slider = function(_, text, min, max, default, callback) return SnowyHub:Slider(text, min, max, default, callback) end,
+		Dropdown = function(_, text, options, default, callback) return SnowyHub:Dropdown(text, options, default, callback) end,
+		TextInput = function(_, text, placeholder, callback) return SnowyHub:TextInput(text, placeholder, callback) end,
+	}
+end
+
+-- ============================================
+-- DRAGGING FUNCTIONALITY
+-- ============================================
+
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+headerFrame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = input.Position - dragStart
+		mainFrame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- KEYBIND: Toggle GUI with K key
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	if input.KeyCode == Enum.KeyCode.K then
+		screenGui.Enabled = not screenGui.Enabled
+		if screenGui.Enabled then
+			mainFrame.BackgroundTransparency = 1
+			TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {BackgroundTransparency = 0.05}):Play()
+		end
+	end
+end)
+
+-- Loading animation
+mainFrame.BackgroundTransparency = 1
+mainFrame:TweenSize(UDim2.new(0, 600, 0, 450), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.5, true)
+TweenService:Create(mainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {BackgroundTransparency = 0.05}):Play()
+
+print("❄️ Snowy Hub GUI Loaded Successfully!")
+print("Press K to toggle the GUI")
+
+-- ============================================
+-- RETURN THE LIBRARY
+-- ============================================
+return SnowyHub
